@@ -6,3 +6,5 @@
 include/config_local.h
 docs/design/*.bmp
 __pycache__/
+compile_commands.json
+.cache/
