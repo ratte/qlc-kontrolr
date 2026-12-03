@@ -9,7 +9,11 @@ jobs:
   firmware:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # actions/checkout unterstützt keine SHA-256-Repos -> direkt klonen
+      - name: Checkout
+        run: |
+          git clone --no-checkout "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" .
+          git checkout --detach "${{ github.sha }}"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -35,7 +39,11 @@ jobs:
   ui-simulator:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # actions/checkout unterstützt keine SHA-256-Repos -> direkt klonen
+      - name: Checkout
+        run: |
+          git clone --no-checkout "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" .
+          git checkout --detach "${{ github.sha }}"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
