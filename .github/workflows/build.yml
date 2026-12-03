@@ -1,0 +1,57 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio
+            ~/.cache/pip
+          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+      - name: PlatformIO installieren
+        run: pip install --upgrade platformio
+      - name: Firmware bauen
+        run: pio run -e zx3d95ce01s
+      - name: Firmware als Artefakt
+        uses: actions/upload-artifact@v4
+        with:
+          name: qlc-kontrol-firmware
+          path: |
+            .pio/build/zx3d95ce01s/firmware.bin
+            .pio/build/zx3d95ce01s/bootloader.bin
+            .pio/build/zx3d95ce01s/partitions.bin
+
+  ui-simulator:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: PlatformIO installieren
+        run: pip install --upgrade platformio pillow
+      - name: UI headless rendern + Touch-Test
+        run: pio run -e sim -t exec
+      - name: Screenshots
+        run: |
+          python - <<'EOF'
+          import glob
+          from PIL import Image
+          for f in glob.glob("docs/design/*.bmp"):
+              Image.open(f).save(f[:-4] + ".png")
+          EOF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ui-screenshots
+          path: docs/design/*.png
